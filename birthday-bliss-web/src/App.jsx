@@ -1,5 +1,6 @@
+
 import React, { useEffect, useRef, useState } from 'react';
-import { CHAPTERS, getPaletteById, loadSavedConfig, saveConfig } from './data/defaults.js';
+import { CHAPTERS, getPaletteById } from './data/defaults.js';
 import { musicBox } from './utils/musicBox.js';
 import { BokehBackdrop } from './components/Effects.jsx';
 import { TopBar } from './components/TopBar.jsx';
@@ -10,10 +11,17 @@ import { BalloonsScreen } from './components/BalloonsScreen.jsx';
 import { MemoriesScreen } from './components/MemoriesScreen.jsx';
 import { LetterScreen } from './components/LetterScreen.jsx';
 import { FinaleScreen } from './components/FinaleScreen.jsx';
-import { CustomiseModal } from './components/CustomiseModal.jsx';
 
 export default function App() {
-  const [config, setConfig] = useState(() => loadSavedConfig());
+  const [config] = useState(() => {
+    try {
+      const saved = localStorage.getItem('birthday-bliss-config');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
   const [chapterIndex, setChapterIndex] = useState(0);
   const [isGiftOpened, setIsGiftOpened] = useState(false);
   const [giftBurstId, setGiftBurstId] = useState(0);
@@ -23,16 +31,15 @@ export default function App() {
   const [poppedBalloons, setPoppedBalloons] = useState([]);
   const [revealedBalloon, setRevealedBalloon] = useState(null);
   const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(false);
-  const [typingToken, setTypingToken] = useState(0);
   const [isMusicOn, setIsMusicOn] = useState(false);
-  const [showCustomise, setShowCustomise] = useState(false);
 
   const giftTimerRef = useRef(null);
-  const palette = getPaletteById(config.paletteId);
 
-  // Apply CSS custom properties whenever the palette changes
+  const palette = getPaletteById(config?.paletteId || 'romantic');
+
   useEffect(() => {
     const root = document.documentElement;
+
     root.style.setProperty('--deep-wine', palette.deepWine);
     root.style.setProperty('--wine-mid', palette.wineMid);
     root.style.setProperty('--wine-surface', palette.wineSurface);
@@ -45,22 +52,24 @@ export default function App() {
     root.style.setProperty('--deep-gold', palette.deepGold);
     root.style.setProperty('--night-top', palette.nightSkyTop);
     root.style.setProperty('--night-bottom', palette.nightSkyBottom);
+
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', palette.deepWine);
+    if (metaTheme) {
+      metaTheme.setAttribute('content', palette.deepWine);
+    }
   }, [palette]);
 
-  // Persist config changes locally
-  useEffect(() => {
-    saveConfig(config);
-  }, [config]);
-
-  // Pause/resume music when tab visibility changes
   useEffect(() => {
     const onVisibility = () => {
-      if (document.hidden) musicBox.stop();
-      else if (isMusicOn) musicBox.start();
+      if (document.hidden) {
+        musicBox.stop();
+      } else if (isMusicOn) {
+        musicBox.start();
+      }
     };
+
     document.addEventListener('visibilitychange', onVisibility);
+
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
     };
@@ -69,23 +78,35 @@ export default function App() {
   useEffect(() => {
     return () => {
       musicBox.stop();
-      if (giftTimerRef.current) window.clearTimeout(giftTimerRef.current);
+
+      if (giftTimerRef.current) {
+        window.clearTimeout(giftTimerRef.current);
+      }
     };
   }, []);
 
-  // Scroll smoothly to top on chapter switch
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [chapterIndex]);
 
-  const goNext = () => setChapterIndex((i) => Math.min(i + 1, CHAPTERS.length - 1));
-  const goBack = () => setChapterIndex((i) => Math.max(i - 1, 0));
+  const goNext = () => {
+    setChapterIndex((i) => Math.min(i + 1, CHAPTERS.length - 1));
+  };
+
+  const goBack = () => {
+    setChapterIndex((i) => Math.max(i - 1, 0));
+  };
 
   const toggleMusic = () => {
     setIsMusicOn((prev) => {
       const next = !prev;
-      if (next) musicBox.start();
-      else musicBox.stop();
+
+      if (next) {
+        musicBox.start();
+      } else {
+        musicBox.stop();
+      }
+
       return next;
     });
   };
@@ -95,8 +116,10 @@ export default function App() {
       goNext();
       return;
     }
+
     setIsGiftOpened(true);
     setGiftBurstId((n) => n + 1);
+
     giftTimerRef.current = window.setTimeout(() => {
       setChapterIndex((idx) => (idx === 0 ? 1 : idx));
     }, 1850);
@@ -105,17 +128,21 @@ export default function App() {
   const handleBlowCandle = (idx) => {
     setLitCandles((prev) => {
       if (!prev.includes(idx)) return prev;
+
       const next = prev.filter((c) => c !== idx);
+
       if (next.length === 0) {
         setHasMadeWish(true);
         setCakeBurstId((n) => n + 1);
       }
+
       return next;
     });
   };
 
   const handleMakeWish = () => {
     if (litCandles.length === 0) return;
+
     setLitCandles([]);
     setHasMadeWish(true);
     setCakeBurstId((n) => n + 1);
@@ -127,51 +154,18 @@ export default function App() {
   };
 
   const handlePopBalloon = (idx) => {
-    setPoppedBalloons((prev) => (prev.includes(idx) ? prev : [...prev, idx]));
+    setPoppedBalloons((prev) =>
+      prev.includes(idx) ? prev : [...prev, idx]
+    );
+
     setRevealedBalloon(idx);
   };
 
-  const handleAddMemory = (src, caption, dateLabel) => {
-    const tilts = [-2.6, 2.2, -1.8, 2.9, -1.2, 1.7];
-    setConfig((prev) => ({
-      ...prev,
-      memories: [
-        ...prev.memories,
-        {
-          id: `mem_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          src,
-          caption: caption.trim() || 'A moment worth keeping',
-          dateLabel: dateLabel.trim() || 'Special Day',
-          rotationDeg: tilts[prev.memories.length % tilts.length],
-        },
-      ],
-    }));
-  };
-
-  const handleUpdateMemory = (id, caption, dateLabel) => {
-    setConfig((prev) => ({
-      ...prev,
-      memories: prev.memories.map((m) =>
-        m.id === id
-          ? {
-              ...m,
-              caption: caption.trim() || m.caption,
-              dateLabel: dateLabel.trim() || m.dateLabel,
-            }
-          : m
-      ),
-    }));
-  };
-
-  const handleDeleteMemory = (id) => {
-    setConfig((prev) => ({
-      ...prev,
-      memories: prev.memories.filter((m) => m.id !== id),
-    }));
-  };
-
   const handleReplay = () => {
-    if (giftTimerRef.current) window.clearTimeout(giftTimerRef.current);
+    if (giftTimerRef.current) {
+      window.clearTimeout(giftTimerRef.current);
+    }
+
     setChapterIndex(0);
     setIsGiftOpened(false);
     setLitCandles([0, 1, 2, 3, 4]);
@@ -185,7 +179,10 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <BokehBackdrop palette={palette} nightMode={chapterId === 'finale'} />
+      <BokehBackdrop
+        palette={palette}
+        nightMode={chapterId === 'finale'}
+      />
 
       <TopBar
         chapterIndex={chapterIndex}
@@ -193,7 +190,6 @@ export default function App() {
         onBack={goBack}
         onSelectChapter={setChapterIndex}
         onToggleMusic={toggleMusic}
-        onOpenCustomise={() => setShowCustomise(true)}
       />
 
       <main>
@@ -255,9 +251,6 @@ export default function App() {
             key="memories"
             palette={palette}
             memories={config.memories}
-            onAddMemory={handleAddMemory}
-            onUpdateMemory={handleUpdateMemory}
-            onDeleteMemory={handleDeleteMemory}
             onContinue={goNext}
           />
         )}
@@ -270,20 +263,7 @@ export default function App() {
             letterBody={config.letterBody}
             senderSignOff={config.senderSignOff}
             isEnvelopeOpen={isEnvelopeOpen}
-            typingToken={typingToken}
-            onOpenEnvelope={() => {
-              setIsEnvelopeOpen(true);
-              setTypingToken((t) => t + 1);
-            }}
-            onReplayTyping={() => setTypingToken((t) => t + 1)}
-            onSaveLetter={(body, signOff) => {
-              setConfig((prev) => ({
-                ...prev,
-                letterBody: body.trim() || prev.letterBody,
-                senderSignOff: signOff.trim() || prev.senderSignOff,
-              }));
-              setTypingToken((t) => t + 1);
-            }}
+            onOpenEnvelope={() => setIsEnvelopeOpen(true)}
             onContinue={goNext}
           />
         )}
@@ -295,22 +275,9 @@ export default function App() {
             recipientName={config.recipientName}
             senderSignOff={config.senderSignOff}
             onReplay={handleReplay}
-            onOpenCustomise={() => setShowCustomise(true)}
           />
         )}
       </main>
-
-      {showCustomise && (
-        <CustomiseModal
-          config={config}
-          onPreviewPalette={(id) => setConfig((prev) => ({ ...prev, paletteId: id }))}
-          onSave={(partial) => {
-            setConfig((prev) => ({ ...prev, ...partial }));
-            setTypingToken((t) => t + 1);
-          }}
-          onClose={() => setShowCustomise(false)}
-        />
-      )}
     </div>
   );
 }
