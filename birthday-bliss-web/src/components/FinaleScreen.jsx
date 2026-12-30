@@ -1,13 +1,22 @@
+
 import React, { useEffect, useState } from 'react';
-import { ConfettiBurst, FireworksCanvas, FloatingHeartsAndPetals } from './Effects.jsx';
-import { IconHeart, IconPalette, IconRefresh, IconSparkle } from './Icons.jsx';
+import {
+  ConfettiBurst,
+  FireworksCanvas,
+  FloatingHeartsAndPetals,
+} from './Effects.jsx';
+
+import {
+  IconHeart,
+  IconRefresh,
+  IconSparkle,
+} from './Icons.jsx';
 
 export function FinaleScreen({
   palette,
   recipientName,
   senderSignOff,
   onReplay,
-  onOpenCustomise,
 }) {
   const [burstId, setBurstId] = useState(0);
 
@@ -18,8 +27,20 @@ export function FinaleScreen({
   return (
     <section className="stage" aria-label="Birthday Finale">
       <FireworksCanvas palette={palette} />
-      <FloatingHeartsAndPetals palette={palette} includePetals={false} includeHearts densityCount={26} />
-      <ConfettiBurst palette={palette} burstKey={burstId} originYFrac={0.45} pieceCount={125} />
+
+      <FloatingHeartsAndPetals
+        palette={palette}
+        includePetals={false}
+        includeHearts
+        densityCount={26}
+      />
+
+      <ConfettiBurst
+        palette={palette}
+        burstKey={burstId}
+        originYFrac={0.45}
+        pieceCount={125}
+      />
 
       <div className="stage-inner">
         <span className="crest-badge">
@@ -69,13 +90,13 @@ export function FinaleScreen({
         </p>
 
         <div className="btn-row" style={{ marginTop: 32 }}>
-          <button type="button" className="btn-gold" onClick={onReplay}>
+          <button
+            type="button"
+            className="btn-gold"
+            onClick={onReplay}
+          >
             <IconRefresh />
             <span>Replay Surprise</span>
-          </button>
-          <button type="button" className="btn-glass" onClick={onOpenCustomise}>
-            <IconPalette size={18} />
-            <span>Customise Gift</span>
           </button>
         </div>
       </div>
