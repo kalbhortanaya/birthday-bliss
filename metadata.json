@@ -1,0 +1,6 @@
+{
+  "name": "Birthday Bliss",
+  "description": "An interactive romantic birthday surprise experience with an opening gift box, wishing cake, message balloons, Polaroid memories, typewriter letter, fireworks finale, music box, and customisation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

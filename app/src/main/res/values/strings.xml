@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">Birthday Bliss</string>
+    <string name="opening_title">A little surprise for you…</string>
+    <string name="opening_cta">Open Your Surprise</string>
+    <string name="announcement_headline">It’s officially your day!</string>
+    <string name="cake_cta_wish">Make a Wish</string>
+    <string name="cake_cta_relight">Relight Candles</string>
+    <string name="cake_wished_banner">Your wish is sealed in the stars…</string>
+    <string name="balloons_title">Pop the Balloons</string>
+    <string name="balloons_subtitle">Each balloon holds a little note just for you</string>
+    <string name="balloons_reset">Float Again</string>
+    <string name="memories_title">Sweetest Memories</string>
+    <string name="memories_subtitle">Moments worth keeping close forever</string>
+    <string name="memories_add">Add Photo</string>
+    <string name="letter_title">A Letter For You</string>
+    <string name="letter_tap_envelope">Tap the wax seal to open</string>
+    <string name="letter_edit">Edit Letter</string>
+    <string name="finale_replay">Replay Surprise</string>
+    <string name="customise_title">Personalise Experience</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_back">Back</string>
+    <string name="action_save">Save Changes</string>
+    <string name="cd_toggle_music">Toggle background music</string>
+    <string name="cd_open_customise">Personalise gift settings</string>
+    <string name="cd_go_back">Go to previous screen</string>
+    <string name="cd_gift_box">Animated velvet birthday gift box</string>
+    <string name="cd_birthday_cake">Decorated three-tier birthday cake</string>
+    <string name="cd_envelope">Wax-sealed birthday envelope</string>
+    <string name="cd_add_photo">Add a memory photograph</string>
+</resources>
